@@ -45,8 +45,12 @@ pub struct Settings {
     pub printer: PrinterSettings,
     /// Redstone's on/off (powered, lit...) counts as a wrong state.
     pub power: bool,
-    /// The selection tool: `tool_item` in the main hand sets the area's corners.
+    /// The selection tool: `tool_item` in the main hand sets the area's corners. Off until the
+    /// player turns it on: it takes clicks, which a server's rules may not allow.
     pub tool: bool,
+    /// Middle click on a block the schematic wants takes that block in hand. Off until turned on,
+    /// for the same reason.
+    pub pick_wanted: bool,
     pub tool_item: String,
     /// How far the tool reaches, in blocks.
     pub tool_range: f64,
@@ -90,7 +94,8 @@ impl Default for Settings {
             printer_on: false,
             printer: PrinterSettings { interval: 3, ..PrinterSettings::default() },
             power: true,
-            tool: true,
+            tool: false,
+            pick_wanted: false,
             tool_item: "minecraft:stick".into(),
             tool_range: 128.0,
             tool_front: false,
@@ -135,7 +140,8 @@ pub const SPECS: &[(&str, &str, Kind)] = &[
     ("printer_interval", "Printer: one block every (ticks)", Kind::Range(1.0, 20.0, 1.0, 3.0)),
     ("printer_reach", "Printer reach", Kind::Range(1.0, 6.0, 0.5, 4.5)),
     ("air_place", "Printer air place", Kind::Toggle(false)),
-    ("tool", "Selection tool", Kind::Toggle(true)),
+    ("selection_tool", "Selection tool (takes clicks; check the server's rules)", Kind::Toggle(false)),
+    ("pick_wanted", "Middle click picks the schematic's block (check the server's rules)", Kind::Toggle(false)),
     ("tool_mode", "Tool works on", Kind::Choice(&["area", "placement"], 0)),
     ("tool_range", "Tool reach", Kind::Range(16.0, 256.0, 16.0, 128.0)),
     ("tool_target", "Tool corner on", Kind::Choice(&["block", "front"], 0)),
@@ -255,7 +261,8 @@ pub fn load(w: &World<'_>, printer_on: bool) -> Settings {
             ..d.printer
         },
         power: get_bool(w, "power"),
-        tool: get_bool(w, "tool"),
+        tool: get_bool(w, "selection_tool"),
+        pick_wanted: get_bool(w, "pick_wanted"),
         tool_item: store::read_value(w, "tool_item").map(|v| v.trim().to_string()).filter(|v| !v.is_empty()).unwrap_or(d.tool_item),
         tool_range: get_number(w, "tool_range"),
         tool_front: get_choice(w, "tool_target") == "front",
@@ -290,7 +297,8 @@ pub fn save(w: &World<'_>, s: &Settings) {
     set(w, "printer_reach", &s.printer.reach.to_string());
     set(w, "air_place", &s.printer.air_place.to_string());
     set(w, "power", &s.power.to_string());
-    set(w, "tool", &s.tool.to_string());
+    set(w, "selection_tool", &s.tool.to_string());
+    set(w, "pick_wanted", &s.pick_wanted.to_string());
     store::write_value(w, "tool_item", &s.tool_item);
     set(w, "tool_range", &s.tool_range.to_string());
     set(w, "tool_target", if s.tool_front { "front" } else { "block" });

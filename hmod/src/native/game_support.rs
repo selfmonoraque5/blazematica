@@ -218,6 +218,10 @@ impl blazematica::hands::Hands for Hands<'_, '_> {
         used.map_err(|e| e.to_string())
     }
 
+    fn forget_click(&mut self) {
+        self.0.forced_hit = None;
+    }
+
     fn restore_look(&mut self) {
         self.0.forced_hit = None;
         let (yaw, pitch) = (self.0.yaw, self.0.pitch);

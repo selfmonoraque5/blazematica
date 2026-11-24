@@ -17,7 +17,7 @@ mod ui;
 mod world;
 
 use mod_api::{
-    ClientHost, ClientTickPostEvent, CommandEvent, Flow, GuiRenderPostEvent, Hooks, InputKeyEvent, KeyAction, KeyRegistration,
+    ClientHost, ClientLevelUnloadEvent, ClientPlayerLoggingOutEvent, ClientTickPostEvent, CommandEvent, Flow, GuiRenderPostEvent, Hooks, InputKeyEvent, KeyAction, KeyRegistration,
     MouseButtonPreEvent, MouseScrollingEvent, RegisterClientCommandsEvent, Registrar, RegistrationContext, ScreenCharTypedPreEvent,
     ScreenClosingEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseButtonReleasedPreEvent,
     ScreenMouseDraggedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, SettingChangedEvent, Text,
@@ -83,6 +83,15 @@ impl Hooks for Mod {
         let ours = runtime::command(&World::new(&*host), event.command);
         flush(host);
         if ours { Flow::Cancel } else { Flow::Continue }
+    }
+
+    /// Leaving a server or world: nothing the printer or easy place had pending carries over.
+    fn client_player_logging_out(&self, _host: &mut dyn ClientHost, _event: &mut ClientPlayerLoggingOutEvent) {
+        hands::reset();
+    }
+
+    fn client_level_unload(&self, _host: &mut dyn ClientHost, _event: &mut ClientLevelUnloadEvent) {
+        hands::reset();
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut ClientTickPostEvent) {

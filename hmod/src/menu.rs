@@ -137,7 +137,7 @@ const DISPLAY: &[&str] = &[
 const HUD: &[&str] = &["hud", "materials_hud"];
 const PRINTER: &[&str] = &["printer_interval", "printer_reach", "air_place"];
 const EASY_PLACE: &[&str] = &["easy_place", "easy_interval", "easy_air"];
-const SELECTION: &[&str] = &["tool", "tool_mode", "tool_range", "tool_target", "tool_fluids", "tool_hud"];
+const SELECTION: &[&str] = &["selection_tool", "pick_wanted", "tool_mode", "tool_range", "tool_target", "tool_fluids", "tool_hud"];
 
 fn number_text(v: f64, step: f64) -> String {
     if step >= 1.0 { format!("{v:.0}") } else if step >= 0.1 { format!("{v:.1}") } else { format!("{v:.2}") }

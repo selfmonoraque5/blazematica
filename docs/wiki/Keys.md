@@ -50,7 +50,7 @@ The printer pauses while move mode is on.
 
 ## Picking a block from the schematic
 
-Middle-click a ghost block to take that block, as the game's own pick block does: from the hotbar, from your inventory
+Turn on **Middle click picks the schematic's block** in the Tool tab first (it is off by default: it takes the middle click, which a server's rules may not allow, so check them). Then middle-click a ghost block to take that block, as the game's own pick block does: from the hotbar, from your inventory
 into the hotbar, or in creative out of nothing. This makes building by hand easier. It works within your normal reach,
 on any spot that is still missing or wrong, in the layers shown.
 

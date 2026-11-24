@@ -76,6 +76,8 @@ pub trait Hands {
     fn click(&mut self, yaw: f32, pitch: f32, hit: &Hit, sneak: bool) -> Result<(), String>;
     /// After a click on a server: the player's real look sent back.
     fn restore_look(&mut self);
+    /// Drops a click's forced target without sending anything (a session ended or isn't ours).
+    fn forget_click(&mut self);
     fn select(&mut self, slot: usize);
     /// Puts one `item` in hotbar slot `slot` (creative).
     fn creative_set(&mut self, slot: usize, item: &str);
@@ -106,6 +108,8 @@ struct Mind {
     own_click: bool,
     /// The middle button's press was taken (so its release is too).
     middle_taken: bool,
+    /// This session's first tick has dropped what an earlier one left behind.
+    primed: bool,
 }
 
 thread_local! {
@@ -166,7 +170,22 @@ fn yaw_pitch(eye: [f64; 3], at: [f64; 3]) -> (f32, f32) {
 
 /// Once a client tick, from the game side.
 pub fn tick(h: &mut dyn Hands) {
+    if !mind(|m| std::mem::replace(&mut m.primed, true)) {
+        h.forget_click();
+    }
     if !World::new(h.host()).in_world() || !runtime::with(|s| s.settings_ready()) {
+        return;
+    }
+    // Outside our own single-player world nothing places, and no deferred look is sent.
+    if !single_player(h.host()) {
+        if mind(|m| m.server_look.is_some() || m.easy_taken || m.middle_taken) {
+            reset();
+            mind(|m| m.primed = true);
+            h.forget_click();
+        }
+        if runtime::with(|s| s.settings.printer_on) {
+            runtime::with(|s| s.printer_note = tr!("printer.single_player"));
+        }
         return;
     }
     printer_step(h);
@@ -213,11 +232,22 @@ struct Click {
     sneak: bool,
 }
 
-/// On another's server, not a single-player world (one opened to LAN stays ours). The printer
-/// and easy place place blocks on their own, which servers' rules may forbid; no server can
-/// allow them yet, so they only run in single player (registry rule 5).
+/// In this client's own single-player world (one opened to LAN stays ours). The printer and
+/// easy place place blocks on their own, which servers' rules may forbid; no server can allow
+/// them yet, so they only run here (registry rule 5).
+pub fn single_player(host: &dyn ClientHost) -> bool {
+    host.client_session().client_server().is_some_and(|s| s.integrated_local)
+}
+
+/// Not in our own single-player world: on a server, or between sessions.
 pub fn multiplayer(host: &dyn ClientHost) -> bool {
-    host.client_session().client_server().is_some_and(|s| !s.integrated_local)
+    !single_player(host)
+}
+
+/// A session ended (logout, disconnect, another level): nothing it left (a deferred look, a
+/// forced target, a held or taken button) carries over to the next one.
+pub fn reset() {
+    mind(|m| *m = Mind::default());
 }
 
 fn printer_step(h: &mut dyn Hands) {
@@ -228,10 +258,6 @@ fn printer_step(h: &mut dyn Hands) {
         h.restore_look();
     }
     let (on, settings) = runtime::with(|s| (s.settings.printer_on && s.slots.iter().any(|x| x.shown) && !s.moving, s.settings.printer));
-    if on && multiplayer(h.host()) {
-        runtime::with(|s| s.printer_note = tr!("printer.single_player"));
-        return;
-    }
     if !on || !h.playing() || now < mind(|m| m.next_print) {
         return;
     }
@@ -627,7 +653,7 @@ fn first_wanted(h: &dyn Hands, skip: &[[i32; 3]]) -> Option<([i32; 3], Status, B
 /// Takes the block the schematic wants where the player looks, like the game's own pick block.
 /// Whether the click was taken: not with the overlay off, nor when it isn't on such a block.
 fn pick_wanted(h: &mut dyn Hands) -> bool {
-    if h.spectator() || !runtime::with(|s| s.settings.render && s.slots.iter().any(|x| x.shown)) || h.entity_targeted() {
+    if h.spectator() || !runtime::with(|s| s.settings.pick_wanted && s.settings.render && s.slots.iter().any(|x| x.shown)) || h.entity_targeted() {
         return false;
     }
     let Some((.., wanted)) = first_wanted(h, &[]) else { return false };

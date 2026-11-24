@@ -2,7 +2,7 @@
 
 [Back to the overview](Home.md)
 
-The selection tool is an item (a stick by default). While it is in your main hand, its clicks select things instead of
+The selection tool is off until you turn it on (**Selection tool** in this tab, or `/lm tool on`): it takes your clicks, which a server's rules may not allow, so check them before using it on a server. It is an item (a stick by default). While it is in your main hand, its clicks select things instead of
 breaking or using blocks. The top of the tab shows the item and whether the tool is ready.
 
 ## Which item
