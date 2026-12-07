@@ -24,7 +24,7 @@ Blazematica started from keksi2k's [Horizonmatica](https://github.com/keksi2k/ho
 - **Paste** and **hover info** (Horizonmatica has neither).
 - Built for the current Horizon Nightly.
 
-Its id and commands (`/blazematica`, `/lm`) differ from Horizonmatica's (`/horizonmatica`, `/hm`), so they don't clash. Both patch the game, though, so they can only be built together when both are made for the same Nightly: right now Horizonmatica's listed release needs Nightly 0a875da and Blazematica f1bb66f.
+Its id and commands (`/blazematica`, `/lm`) differ from Horizonmatica's (`/horizonmatica`, `/hm`), so they don't clash. Both patch the game, though, so they can only be built together when both are made for the same Nightly: right now Horizonmatica's listed release needs Nightly 0a875da and Blazematica 11cd443.
 
 ## Install
 
@@ -33,7 +33,7 @@ Its id and commands (`/blazematica`, `/lm`) differ from Horizonmatica's (`/horiz
    `%APPDATA%\horizon\horizon-native-mods`.
 3. In the launcher, open the Mods page and click **Build**. When it says **Up to date**, play.
 
-Made for Horizon **Nightly 2026-11-22 · f1bb66f**. It uses the game's own renderer and block placement where the mod
+Made for Horizon **Nightly 2026-12-06 · 11cd443**. It uses the game's own renderer and block placement where the mod
 API has nothing for them (`[[native.module]]` and `[[native.mixin]]` rows in `hmod/horizon-mod.toml`), so it builds
 only on that exact Nightly.
 
